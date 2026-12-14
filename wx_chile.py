@@ -39,13 +39,13 @@ every      = 30                     # Minutes between WX transmissions
 TZ_LOCAL   = pytz.timezone("America/Santiago")  # Your timezone
 
 # MeteoChile API (register at climatologia.meteochile.gob.cl)
-mc_usuario  = "your@email.com"      # Your registered email
-mc_token    = "YOUR_TOKEN"          # Your API token
+mc_usuario  = "ca2jat@gmail.com"      # Your registered email
+mc_token    = "3744a16f8c060e49d9ff342d"          # Your API token
 mc_estacion = "300046"              # Nearest EMA station code
 mc_comuna   = "Vicuña"              # Your commune name
 
 # OpenWeatherMap fallback (register at openweathermap.org)
-owm_api_key = "YOUR_OWM_API_KEY"    # Your OWM API key
+owm_api_key = "e9cfa698394f05eb64dcabbb7faed5e2"    # Your OWM API key
 owm_map_id  = "3868308"             # Your city ID
 owm_lang    = "es"                  # Language: es, en, etc.
 
@@ -330,6 +330,13 @@ def evaluar_alertas(datos):
 # BLN BULLETINS
 # ============================================================
 
+import unicodedata
+
+def a_ascii(texto):
+    """Convierte acentos y ñ a ASCII (á->a, ñ->n) para radios APRS."""
+    return unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode("ascii")
+
+
 def generar_bln(datos, riesgo):
     """Generates APRS BLN bulletin packets."""
     bln = []
@@ -383,8 +390,8 @@ def verificar_bln(datos, riesgo):
     # Check each configured BLN hour
     for hora_bln in BLN_HORAS:
         clave = f"{fecha}_{hora_bln}"
-        if (hora_now == hora_bln and
-                min_now >= bln_offset and
+        minutos_desde = (hora_now - hora_bln) * 60 + (min_now - bln_offset)
+        if (0 <= minutos_desde < 120 and
                 clave not in estado_dia["bln_enviado"]):
             estado_dia["bln_enviado"].add(clave)
             guardar_estado(estado_dia)
@@ -429,7 +436,7 @@ while True:
         pkts_alerta = evaluar_alertas(datos)
         pkts_bln    = verificar_bln(datos, riesgo)
 
-        enviar_aprs(sock_params, login, [pkt_wx] + pkts_alerta + pkts_bln)
+        enviar_aprs(sock_params, login, [a_ascii(p) for p in [pkt_wx] + pkts_alerta + pkts_bln])
 
         print(f"[{datetime.utcnow().strftime('%H:%M:%S')}] [{datos['fuente']}] "
               f"T:{datos['temp_c']:.1f}C Max:{estado_dia['temp_max']:.1f}C "
