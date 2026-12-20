@@ -29,13 +29,14 @@
 
 ## Requisitos
 
-- Python 3.x
+- Python 3.8 o superior
 - Raspberry Pi / Orange Pi / cualquier SBC con Linux (o Windows)
 - Conexión a internet
 - Indicativo de radioaficionado
 
 ```bash
-sudo apt-get install python3-requests python3-pytz
+sudo apt update
+sudo apt install python3-requests python3-pytz
 ```
 
 ---
