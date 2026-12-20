@@ -2,8 +2,9 @@ import socket
 import time
 import requests
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 import pytz
+utc_ahora = lambda: datetime.now(timezone.utc).replace(tzinfo=None)
 
 ################################################
 # APRS-WX-CE
@@ -28,7 +29,7 @@ import pytz
 
 # === USER CONFIGURATION ===
 
-callsign   = "CA2JAT-13"            # Your callsign with SSID
+callsign   = "NOCALL"            # Your callsign with SSID
 latitude   = "30.01.94S"            # Format: DD.MM.mmN/S
 longitude  = "070.41.86W"           # Format: DDD.MM.mmE/W
 
@@ -39,13 +40,13 @@ every      = 30                     # Minutes between WX transmissions
 TZ_LOCAL   = pytz.timezone("America/Santiago")  # Your timezone
 
 # MeteoChile API (register at climatologia.meteochile.gob.cl)
-mc_usuario  = "ca2jat@gmail.com"      # Your registered email
-mc_token    = "3744a16f8c060e49d9ff342d"          # Your API token
+mc_usuario  = "TU_CORREO_DMC"      # Your registered email
+mc_token    = "TU_TOKEN_DMC"          # Your API token
 mc_estacion = "300046"              # Nearest EMA station code
 mc_comuna   = "Vicuña"              # Your commune name
 
 # OpenWeatherMap fallback (register at openweathermap.org)
-owm_api_key = "e9cfa698394f05eb64dcabbb7faed5e2"    # Your OWM API key
+owm_api_key = "TU_API_KEY_OWM"    # Your OWM API key
 owm_map_id  = "3868308"             # Your city ID
 owm_lang    = "es"                  # Language: es, en, etc.
 
@@ -174,7 +175,7 @@ def enviar_aprs(sock_params, login, paquetes):
 
 password    = calculate_aprs_passcode(callsign)
 address     = f"{callsign}>APZ000,TCPIP*:"
-login       = f"user {callsign} pass {password} vers CA2JAT-WX 1.3"
+login       = f"user {callsign} pass {password} vers CA2JAT-WX 1.4"
 latg        = latitude.replace(".", "", 1)
 long        = longitude.replace(".", "", 1)
 sock_params = (serverHost, serverPort)
@@ -197,7 +198,7 @@ def get_datos_dmc():
     u    = data["datosEstaciones"]["datos"][0]
 
     momento = datetime.strptime(u["momento"], "%Y-%m-%d %H:%M:%S")
-    diff    = (datetime.utcnow() - momento).total_seconds() / 3600
+    diff    = (utc_ahora() - momento).total_seconds() / 3600
     if diff > 2:
         raise Exception(f"DMC: data is {diff:.1f}h old")
 
@@ -223,7 +224,7 @@ def get_datos_dmc():
     wx_str = (
         f"{deg}/{str(int(wind_mph)).zfill(3)}"
         f"g{str(int(gust_mph)).zfill(3)}"
-        f"t{str(int(temp_f)).zfill(3)}"
+        f"t{round(temp_f):03d}"
         f"r{str(int(rain_1h  / 25.4 * 100)).zfill(3)}"
         f"p{str(int(rain_24h / 25.4 * 100)).zfill(3)}"
         f"h{humidity}"
@@ -265,7 +266,7 @@ def get_datos_owm():
     wx_str = (
         f"{deg}/{str(int(wind_mph)).zfill(3)}"
         f"g{str(int(gust_mph)).zfill(3)}"
-        f"t{str(int(celsius_to_fahrenheit(temp_c))).zfill(3)}"
+        f"t{round(celsius_to_fahrenheit(temp_c)):03d}"
         f"r{str(int(rain_1h / 25.4 * 100)).zfill(3)}"
         f"p000h{humidity}"
         f"b{str(int(pres * 10)).zfill(5)}"
@@ -306,13 +307,13 @@ def get_riesgo_incendio():
 def evaluar_alertas(datos):
     """Generates alert packets if thresholds are exceeded."""
     alertas = []
-    now_key = datetime.now(TZ_LOCAL).strftime("%Y%m%d%H")
+    now_key = datetime.now(TZ_LOCAL).strftime("%Y%m%d")
 
     def alerta(clave, msg):
         key = f"{clave}_{now_key}"
         if key not in estado_dia["alertas_activas"]:
             estado_dia["alertas_activas"].add(key)
-            alertas.append(f"{address}>{msg}")
+            alertas.append(f"{address}:BLN9WX   :{a_ascii(msg)[:67]}")
             print(f"[ALERT] {msg}")
 
     if datos["temp_c"] >= ALERTA_CALOR:
@@ -403,8 +404,8 @@ def verificar_bln(datos, riesgo):
 # MAIN LOOP
 # ============================================================
 
-print(f"[{datetime.utcnow().strftime('%H:%M:%S')}] APRS-WX-CE v1.3 starting... ({callsign})")
-print(f"[{datetime.utcnow().strftime('%H:%M:%S')}] BLN scheduled at: "
+print(f"[{utc_ahora().strftime('%H:%M:%S')}] APRS-WX-CE v1.4 starting... ({callsign})")
+print(f"[{utc_ahora().strftime('%H:%M:%S')}] BLN scheduled at: "
       f"{BLN_HORAS[0]:02d}:{bln_offset:02d} and {BLN_HORAS[1]:02d}:{bln_offset:02d} "
       f"(offset {bln_offset} min based on callsign)")
 
@@ -413,7 +414,7 @@ while True:
         try:
             datos = get_datos_dmc()
         except Exception as e_dmc:
-            print(f"[{datetime.utcnow().strftime('%H:%M:%S')}] DMC failed: {e_dmc} -> OWM fallback")
+            print(f"[{utc_ahora().strftime('%H:%M:%S')}] DMC failed: {e_dmc} -> OWM fallback")
             datos = get_datos_owm()
 
         if datos["temp_c"] > estado_dia["temp_max"]:
@@ -428,9 +429,9 @@ while True:
         try:
             riesgo = get_riesgo_incendio()
         except Exception as e_ri:
-            print(f"[{datetime.utcnow().strftime('%H:%M:%S')}] Fire risk unavailable: {e_ri}")
+            print(f"[{utc_ahora().strftime('%H:%M:%S')}] Fire risk unavailable: {e_ri}")
 
-        ts     = datetime.utcnow().strftime("%d%H%M")
+        ts     = utc_ahora().strftime("%d%H%M")
         pkt_wx = f"{address}@{ts}z{latg}/{long}_{datos['wx_str']}"
 
         pkts_alerta = evaluar_alertas(datos)
@@ -438,12 +439,12 @@ while True:
 
         enviar_aprs(sock_params, login, [a_ascii(p) for p in [pkt_wx] + pkts_alerta + pkts_bln])
 
-        print(f"[{datetime.utcnow().strftime('%H:%M:%S')}] [{datos['fuente']}] "
+        print(f"[{utc_ahora().strftime('%H:%M:%S')}] [{datos['fuente']}] "
               f"T:{datos['temp_c']:.1f}C Max:{estado_dia['temp_max']:.1f}C "
               f"Min:{estado_dia['temp_min']:.1f}C | "
               f"Alerts:{len(pkts_alerta)} BLN:{len(pkts_bln)}")
 
     except Exception as e:
-        print(f"[{datetime.utcnow().strftime('%H:%M:%S')}] General error: {e}")
+        print(f"[{utc_ahora().strftime('%H:%M:%S')}] General error: {e}")
 
     time.sleep(every * 60)
