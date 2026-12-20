@@ -39,6 +39,10 @@ if not exist "wx_chile.py" (
     pause
     exit /b 1
 )
+if exist "C:\python-wx\wx_chile.py" (
+    copy /Y "C:\python-wx\wx_chile.py" "C:\python-wx\wx_chile.py.bak" >nul
+    echo  Respaldo de su configuracion anterior: C:\python-wx\wx_chile.py.bak
+)
 copy /Y wx_chile.py "C:\python-wx\wx_chile.py" >nul
 copy /Y iniciar.bat "C:\python-wx\iniciar.bat" >nul
 echo  Archivos copiados OK
@@ -66,13 +70,15 @@ echo  ================================================
 echo   Instalacion completada
 echo  ================================================
 echo.
-echo  SIGUIENTE PASO:
-echo  Edite C:\python-wx\wx_chile.py con el Bloc de notas
-echo  y configure indicativo, ubicacion, token DMC y
-echo  API key de OpenWeatherMap.
-echo  Cambie tambien la ruta ESTADO_FILE a:
-echo    C:/python-wx/estado_dia.json
-echo.
+findstr /B /C:"callsign   = \"NOCALL\"" "C:\python-wx\wx_chile.py" >nul
+if not errorlevel 1 (
+    echo  ATENCION: el indicativo sigue como NOCALL.
+    echo  Edite C:\python-wx\wx_chile.py con el Bloc de notas
+    echo  y configure indicativo, ubicacion, token DMC,
+    echo  API key de OpenWeatherMap y la ruta ESTADO_FILE:
+    echo    C:/python-wx/estado_dia.json
+    echo.
+)
 echo  Luego ejecute C:\python-wx\iniciar.bat
 echo.
 pause

@@ -106,8 +106,8 @@ Por ejemplo:
 | Indicativo | Hora BLN mañana | Hora BLN noche |
 |------------|-----------------|----------------|
 | CA2JAT-13  | 09:39           | 21:39          |
-| CE3ABC-13  | 09:14           | 21:14          |
-| XQ2EK-7    | 09:07           | 21:07          |
+| CE3ABC-13  | 09:29           | 21:29          |
+| XQ2EK-7    | 09:37           | 21:37          |
 
 El boletín se envía en el primer ciclo después de esa hora, así que puede llegar hasta 30 minutos más tarde (según el intervalo `every`).
 
