@@ -1,0 +1,59 @@
+# ============================================================
+# APRS-WX-CE - Configuracion de su estacion
+# ============================================================
+# 1. Copie este archivo como "config.ini" en la misma carpeta
+#    que wx_chile.py.
+# 2. Complete sus datos (sin comillas).
+# 3. NO comparta ni suba config.ini a internet: contiene sus
+#    claves personales.
+# Las lineas que empiezan con # son comentarios.
+# ============================================================
+
+[estacion]
+# Su indicativo con SSID. Con NOCALL el programa no arranca.
+indicativo = NOCALL
+# Formato GG.MM.mmN/S y GGG.MM.mmE/W (ejemplo: Vicuna)
+latitud  = 30.01.94S
+longitud = 070.41.86W
+# Servidor APRS-IS (Chile: cx2sa.net)
+servidor = cx2sa.net
+puerto   = 14580
+# Minutos entre transmisiones WX
+intervalo_minutos = 30
+zona_horaria = America/Santiago
+# Opcional: ruta del archivo de estado. Por defecto se guarda
+# en la misma carpeta del programa (sirve en Linux y Windows).
+# archivo_estado = /opt/python-wx/estado_dia.json
+
+[dmc]
+# Registro en https://climatologia.meteochile.gob.cl
+usuario  = TU_CORREO_DMC
+token    = TU_TOKEN_DMC
+# Codigo de la EMA mas cercana (300046 = Vicuna)
+estacion = 300046
+# Su comuna (aparece en boletines y alertas)
+comuna   = Vicuña
+
+[owm]
+# Respaldo. Registro en https://openweathermap.org
+api_key   = TU_API_KEY_OWM
+# ID de su ciudad en OWM (numero al final de la URL de la ciudad)
+ciudad_id = 3868308
+idioma    = es
+
+[alertas]
+# Umbrales de alerta. Cada alerta se envia como BLN9WX
+# una vez por dia y por tipo.
+# Calor extremo (°C)
+calor  = 35.0
+# Riesgo de helada (°C)
+helada = 2.0
+# Viento fuerte, rafaga (km/h)
+viento = 40.0
+# Lluvia intensa (mm/h)
+lluvia = 5.0
+
+[bln]
+# Horas base de los boletines (hora local), separadas por coma.
+# El minuto se calcula automaticamente desde su indicativo.
+horas = 9,21

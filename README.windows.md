@@ -66,47 +66,45 @@ Se usa solo como respaldo cuando la DMC no está disponible.
 
 ---
 
-## Paso 5 — Configurar el script
+## Paso 5 — Instalar
 
-> 🛑 **Importante:** el script viene con el indicativo `NOCALL`. Si no lo cambia, el servidor APRS rechazará la conexión y **su estación no saldrá al aire**.
+1. En la carpeta **APRS-WX-CE-main** haga doble click en **instalar.bat**.
+2. Si Windows muestra una advertencia de seguridad, presione **Más información → Ejecutar de todas formas**.
+3. Verá el avance en una ventana negra. El instalador crea la carpeta `C:\python-wx`, copia los archivos, instala las dependencias (`requests` y `pytz`) y agrega el inicio automático con Windows.
+4. Al terminar, si su estación aún no está configurada, **se abrirá el archivo `config.ini` en el Bloc de notas**. Siga con el Paso 6.
 
-1. Abra la carpeta **APRS-WX-CE-main**.
-2. Click derecho sobre **wx_chile.py** → **Abrir con** → **Bloc de notas**.
-3. Busque la sección **USER CONFIGURATION** (al comienzo del archivo) y cambie solo los valores entre comillas:
+---
 
-```python
-callsign   = "CE1XXX-13"       # Su indicativo con SSID
-latitude   = "33.27.00S"       # Formato GG.MM.mmN/S
-longitude  = "070.39.60W"      # Formato GGG.MM.mmE/W
-serverHost = "cx2sa.net"       # Servidor APRS
+## Paso 6 — Configurar su estación
 
-mc_usuario  = "su@correo.com"  # Correo registrado en la DMC
-mc_token    = "SU_TOKEN"       # Token de la DMC
-mc_estacion = "300046"         # Código de su EMA más cercana
-mc_comuna   = "Su Comuna"      # Su comuna
+La configuración va en el archivo **`C:\python-wx\config.ini`**. Si no se abrió solo, haga click derecho sobre él → **Abrir con** → **Bloc de notas**.
 
-owm_api_key = "SU_API_KEY"     # API key de OpenWeatherMap
-owm_map_id  = "3871336"        # ID de su ciudad en OWM
+> 🛑 **Importante:** el archivo viene con el indicativo `NOCALL`. Si no lo cambia, el programa no arranca y le mostrará un mensaje de error.
+
+Cambie solo lo que está después del signo `=`, **sin comillas**:
+
+```ini
+[estacion]
+indicativo = CE1XXX-13
+latitud  = 33.27.00S
+longitud = 070.39.60W
+
+[dmc]
+usuario  = su@correo.com
+token    = SU_TOKEN
+estacion = 300046
+comuna   = Su Comuna
+
+[owm]
+api_key   = SU_API_KEY
+ciudad_id = 3871336
 ```
 
-4. **Cambie también la ruta del archivo de estado para Windows.** Busque esta línea:
+Las demás líneas (servidor, umbrales de alerta, horas de los boletines) puede dejarlas como están.
 
-```python
-ESTADO_FILE = "/opt/python-wx/estado_dia.json"
-```
+Guarde con **Ctrl+S** y cierre el Bloc de notas. Si el Bloc de notas le pregunta por la **codificación**, elija **UTF-8**. En Windows 7 / 8 use **Archivo → Guardar como** y en "Codificación" elija **UTF-8**.
 
-y reemplácela por:
-
-```python
-ESTADO_FILE = "C:/python-wx/estado_dia.json"
-```
-
-(con barras `/` hacia adelante, tal como aparece).
-
-5. Guarde con **Ctrl+S** y cierre el Bloc de notas.
-   Si el Bloc de notas le pregunta por la **codificación**, elija **UTF-8**. En Windows 7 / 8 use **Archivo → Guardar como** y en "Codificación" elija **UTF-8**; si se guarda como "ANSI", Python mostrará un error al iniciar.
-
-> Nota: el programa convierte automáticamente tildes y ñ antes de transmitir (por ejemplo, "Vicuña" sale como "Vicuna"), así que puede escribir su comuna normalmente.
+Ya **no** es necesario cambiar la ruta del archivo de estado: se guarda automáticamente en `C:\python-wx`.
 
 ### ¿Cómo escribo mi latitud y longitud?
 
@@ -114,8 +112,8 @@ El formato es grados, minutos enteros y centésimas de minuto, separados por pun
 Ejemplo para Santiago (-33.45°, -70.66°):
 
 ```
-latitude  = "33.27.00S"
-longitude = "070.39.60W"
+latitud  = 33.27.00S
+longitud = 070.39.60W
 ```
 
 Para convertir: la parte decimal de los grados se multiplica por 60. Por ejemplo, 0,66° × 60 = 39,60 minutos.
@@ -123,18 +121,7 @@ Puede obtener sus coordenadas exactas en Google Maps con click derecho sobre su 
 
 ### 🔐 Cuide sus claves
 
-Su correo, el token de la DMC y la API key de OWM son personales. **No comparta su `wx_chile.py` configurado** en grupos, foros ni repositorios. Si necesita pedir ayuda, reemplace antes esas líneas por `SU_...`.
-
----
-
-## Paso 6 — Instalar
-
-1. En la carpeta **APRS-WX-CE-main** haga doble click en **instalar.bat**.
-2. Si Windows muestra una advertencia de seguridad, presione **Más información → Ejecutar de todas formas**.
-3. Verá el avance en una ventana negra. Debe terminar con "Instalacion completada".
-4. Presione cualquier tecla para cerrar.
-
-El instalador crea la carpeta `C:\python-wx`, copia los archivos, instala las dependencias (`requests` y `pytz`) y agrega el inicio automático con Windows.
+Su correo, el token de la DMC y la API key de OWM son personales y están en `config.ini`. **No comparta ese archivo** en grupos, foros ni repositorios. Si necesita pedir ayuda, puede copiar los mensajes de la ventana del programa: las claves aparecen ocultas como `***`.
 
 ---
 
@@ -144,7 +131,7 @@ El instalador crea la carpeta `C:\python-wx`, copia los archivos, instala las de
 2. Se abrirá una ventana negra con los mensajes del programa (en inglés):
 
 ```
-[09:12:05] APRS-WX-CE v1.4 starting... (CE1XXX-13)
+[09:12:05] APRS-WX-CE v1.5 starting... (CE1XXX-13)
 [09:12:05] BLN scheduled at: 09:15 and 21:15 (offset 15 min based on callsign)
 [OK] Packet 1/1: CE1XXX-13>APZ000,TCPIP*:@...
 [09:12:08] [DMC] T:22.5C Max:22.5C Min:10.2C | Alerts:0 BLN:0
@@ -167,11 +154,12 @@ El instalador deja una copia de `iniciar.bat` en la carpeta de inicio de Windows
 
 ## Actualizar a una nueva versión
 
-`instalar.bat` **reemplaza** `C:\python-wx\wx_chile.py`, y con eso se pierde su configuración. Antes de actualizar:
+1. Descargue la versión nueva (Paso 2).
+2. Ejecute **instalar.bat** desde la carpeta descargada.
 
-1. Copie `C:\python-wx\wx_chile.py` a otra carpeta (por ejemplo, al escritorio) como respaldo.
-2. Descargue la versión nueva (Paso 2) y configúrela igual que antes (Paso 5), copiando los valores desde su respaldo.
-3. Ejecute **instalar.bat** y luego **iniciar.bat**.
+Su `config.ini` **se conserva**: la actualización no borra su configuración.
+
+**Si viene de la v1.3 o v1.4** (cuando la configuración estaba dentro de `wx_chile.py`), el instalador guarda la versión anterior como `wx_chile.py.bak` y **copia automáticamente su configuración a `config.ini`**. Ábralo con el Bloc de notas para revisar que esté todo antes de iniciar.
 
 ---
 
@@ -179,7 +167,7 @@ El instalador deja una copia de `iniciar.bat` en la carpeta de inicio de Windows
 
 Cada estación calcula un minuto de envío propio a partir de su indicativo, para que no todas transmitan a las 09:00 y 21:00 en punto y se congestione la red. El horario es siempre el mismo para su indicativo.
 
-El programa lo muestra al iniciar, en la línea **"BLN scheduled at"**. También puede calcularlo antes en `cmd` con este comando (cambie `CE1XXX13` por su indicativo **sin el guión**):
+El programa lo muestra al iniciar, en la línea **"BLN scheduled at"**. También puede calcularlo antes en `cmd` con este comando (cambie `CE1XXX13` por su indicativo **en mayúsculas y sin el guión**):
 
 ```
 python -c "cs='CE1XXX13'; o=sum(ord(c)*(i+1) for i,c in enumerate(cs))%56; print('BLN manana: 09:%02d' % o); print('BLN noche:  21:%02d' % o)"
@@ -201,14 +189,14 @@ El boletín sale en la primera transmisión después de esa hora, así que puede
 
 Las alertas `BLN9WX` se envían **una sola vez por día y por tipo**. Para verlas en su handy o radio APRS, revise la lista de **boletines (BLN)** del equipo.
 
-Umbrales de alerta por defecto (modificables en `wx_chile.py`):
+Umbrales de alerta por defecto (modificables en `config.ini`, sección `[alertas]`):
 
 | Alerta | Umbral |
 |--------|--------|
-| Calor extremo | `ALERTA_CALOR = 35.0` °C |
-| Riesgo de helada | `ALERTA_HELADA = 2.0` °C |
-| Viento fuerte | `ALERTA_VIENTO = 40.0` km/h |
-| Lluvia intensa | `ALERTA_LLUVIA = 5.0` mm/h |
+| Calor extremo | `calor = 35.0` °C |
+| Riesgo de helada | `helada = 2.0` °C |
+| Viento fuerte | `viento = 40.0` km/h |
+| Lluvia intensa | `lluvia = 5.0` mm/h |
 
 ---
 
@@ -226,7 +214,7 @@ Hay un error en la configuración. Abra `cmd` y ejecute:
 cd C:\python-wx
 python wx_chile.py
 ```
-El error aparecerá en pantalla. Las causas más comunes son una comilla borrada al editar, o el archivo guardado como "ANSI" en vez de UTF-8 (ver Paso 5).
+El error aparecerá en pantalla. Si dice **"ERROR DE CONFIGURACION"**, el mensaje indica exactamente qué corregir en `config.ini` (por ejemplo, indicativo `NOCALL` o coordenadas con formato incorrecto). Otra causa común es haber guardado `config.ini` como "ANSI" en vez de UTF-8 (ver Paso 6).
 
 **Aparece "DMC failed ... -> OWM fallback"**
 El programa está usando OpenWeatherMap como respaldo. Revise el correo, el token y el código de estación de la DMC. Si acaba de cambiar el token, verifique que lo guardó en la página de la DMC.
@@ -235,7 +223,7 @@ El programa está usando OpenWeatherMap como respaldo. Revise el correo, el toke
 Fallaron la DMC y OpenWeatherMap al mismo tiempo. Revise también la API key de OWM (una clave nueva puede tardar en activarse) y su conexión a internet.
 
 **No aparece nada en aprs.fi**
-Revise que cambió `NOCALL` por su indicativo, y el formato de las coordenadas. Espere hasta 30 minutos para la primera transmisión.
+Revise el indicativo y el formato de las coordenadas en `config.ini`. Espere hasta 30 minutos para la primera transmisión.
 
 **Los BLN no salen a la hora esperada**
 Verifique que el reloj y la zona horaria del computador estén correctos (hora de Chile).

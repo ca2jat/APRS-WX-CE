@@ -1,0 +1,9 @@
+# Configuracion personal: contiene claves, nunca subir
+config.ini
+# Estado del dia
+estado_dia.json
+# Python
+__pycache__/
+*.pyc
+# Respaldos
+*.bak

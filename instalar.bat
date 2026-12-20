@@ -41,11 +41,26 @@ if not exist "wx_chile.py" (
 )
 if exist "C:\python-wx\wx_chile.py" (
     copy /Y "C:\python-wx\wx_chile.py" "C:\python-wx\wx_chile.py.bak" >nul
-    echo  Respaldo de su configuracion anterior: C:\python-wx\wx_chile.py.bak
+    echo  Respaldo de la version anterior: C:\python-wx\wx_chile.py.bak
 )
 copy /Y wx_chile.py "C:\python-wx\wx_chile.py" >nul
 copy /Y iniciar.bat "C:\python-wx\iniciar.bat" >nul
+copy /Y config.ini.ejemplo "C:\python-wx\config.ini.ejemplo" >nul
+copy /Y migrar_config.py "C:\python-wx\migrar_config.py" >nul
 echo  Archivos copiados OK
+
+if exist "C:\python-wx\config.ini" (
+    echo  Su config.ini se conserva sin cambios.
+) else (
+    if exist "C:\python-wx\wx_chile.py.bak" (
+        echo  Migrando su configuracion anterior a config.ini ...
+        python "C:\python-wx\migrar_config.py" "C:\python-wx\wx_chile.py.bak"
+    )
+)
+if not exist "C:\python-wx\config.ini" (
+    copy /Y config.ini.ejemplo "C:\python-wx\config.ini" >nul
+    echo  Creado C:\python-wx\config.ini desde el ejemplo.
+)
 
 echo.
 echo [4/4] Instalando dependencias (puede tardar unos minutos)...
@@ -70,15 +85,17 @@ echo  ================================================
 echo   Instalacion completada
 echo  ================================================
 echo.
-findstr /B /C:"callsign   = \"NOCALL\"" "C:\python-wx\wx_chile.py" >nul
+findstr /R /C:"^indicativo *= *NOCALL" "C:\python-wx\config.ini" >nul
 if not errorlevel 1 (
-    echo  ATENCION: el indicativo sigue como NOCALL.
-    echo  Edite C:\python-wx\wx_chile.py con el Bloc de notas
-    echo  y configure indicativo, ubicacion, token DMC,
-    echo  API key de OpenWeatherMap y la ruta ESTADO_FILE:
-    echo    C:/python-wx/estado_dia.json
+    echo  FALTA CONFIGURAR SU ESTACION.
+    echo  Se abrira C:\python-wx\config.ini en el Bloc de notas.
+    echo  Complete indicativo, ubicacion, token DMC y API key OWM,
+    echo  guarde con Ctrl+S y cierre el Bloc de notas.
+    echo.
+    pause
+    notepad "C:\python-wx\config.ini"
     echo.
 )
-echo  Luego ejecute C:\python-wx\iniciar.bat
+echo  Para iniciar ejecute C:\python-wx\iniciar.bat
 echo.
 pause

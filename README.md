@@ -3,7 +3,7 @@
 **Estación Meteorológica APRS para Chile**
 
 [![Licencia: MIT](https://img.shields.io/badge/Licencia-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-![Versión](https://img.shields.io/badge/versión-1.4-blue.svg)
+![Versión](https://img.shields.io/badge/versión-1.5-blue.svg)
 
 ---
 
@@ -60,41 +60,42 @@ Encuentra el ID de tu ciudad buscándola en el sitio web de OWM (el número que 
 
 ## Configuración
 
-> 🛑 **Importante:** el script viene con el indicativo `NOCALL`. Si no lo cambias, el servidor APRS-IS rechazará la conexión y **tu estación no saldrá al aire**. Esto es intencional, para que nadie transmita por error con el indicativo de otra estación.
+Desde la v1.5 la configuración de su estación va en un archivo aparte, **`config.ini`**, en la misma carpeta que `wx_chile.py`. Así puede actualizar el programa sin perder su configuración, y sus claves nunca quedan dentro del script.
 
-Edita la sección `USER CONFIGURATION` al comienzo de `wx_chile.py`. Estas son las líneas que **debes** cambiar:
-
-| Variable | Qué poner | Ejemplo |
-|----------|-----------|---------|
-| `callsign` | Tu indicativo con SSID | `"CA2JAT-13"` |
-| `latitude` | Latitud de tu estación, formato `GG.MM.mmN/S` | `"30.01.94S"` |
-| `longitude` | Longitud, formato `GGG.MM.mmE/W` | `"070.41.86W"` |
-| `mc_usuario` | Correo con que te registraste en la DMC | `"tu@correo.com"` |
-| `mc_token` | Token API de la DMC | `"a1b2c3..."` |
-| `mc_estacion` | Código de la EMA más cercana | `"300046"` |
-| `mc_comuna` | Nombre de tu comuna (aparece en las alertas) | `"Vicuña"` |
-| `owm_api_key` | API key de OpenWeatherMap | `"a1b2c3..."` |
-| `owm_map_id` | ID de tu ciudad en OWM | `"3868308"` |
-
-Opcionales (los valores por defecto sirven para la mayoría):
-
-```python
-serverHost = "cx2sa.net"            # Servidor APRS-IS (Chile: cx2sa.net)
-serverPort = 14580
-every      = 30                     # Minutos entre transmisiones WX
-TZ_LOCAL   = pytz.timezone("America/Santiago")
-owm_lang   = "es"
-ESTADO_FILE = "/opt/python-wx/estado_dia.json"   # Archivo de estado (Linux)
+```bash
+cp config.ini.ejemplo config.ini
+nano config.ini
 ```
 
-El **passcode APRS-IS se calcula automáticamente** a partir del indicativo; no necesitas ingresarlo.
+> 🛑 **Importante:** `config.ini.ejemplo` trae el indicativo `NOCALL`. Si no lo cambia, el programa se detiene al iniciar con un mensaje de error, para que nadie transmita por error con el indicativo de otra estación.
+
+Estos son los valores que **debe** completar:
+
+| Sección | Clave | Qué poner | Ejemplo |
+|---------|-------|-----------|---------|
+| `[estacion]` | `indicativo` | Su indicativo con SSID | `CA2JAT-13` |
+| `[estacion]` | `latitud` | Formato `GG.MM.mmN/S` | `30.01.94S` |
+| `[estacion]` | `longitud` | Formato `GGG.MM.mmE/W` | `070.41.86W` |
+| `[dmc]` | `usuario` | Correo con que se registró en la DMC | `tu@correo.com` |
+| `[dmc]` | `token` | Token API de la DMC | `a1b2c3...` |
+| `[dmc]` | `estacion` | Código de la EMA más cercana | `300046` |
+| `[dmc]` | `comuna` | Su comuna (aparece en boletines y alertas) | `Vicuña` |
+| `[owm]` | `api_key` | API key de OpenWeatherMap | `a1b2c3...` |
+| `[owm]` | `ciudad_id` | ID de su ciudad en OWM | `3868308` |
+
+Los valores van **sin comillas**. El resto de las claves (servidor, puerto, intervalo, zona horaria, umbrales y horas de BLN) tienen valores por defecto que sirven para la mayoría.
+
+El **passcode APRS-IS se calcula automáticamente** a partir del indicativo; no necesita ingresarlo.
+
+Al iniciar, el programa revisa la configuración y, si algo está mal (falta `config.ini`, indicativo `NOCALL`, coordenadas con formato incorrecto), muestra un mensaje claro y se detiene.
 
 ### Umbrales de Alerta
-```python
-ALERTA_CALOR    = 35.0   # °C
-ALERTA_HELADA   = 2.0    # °C
-ALERTA_VIENTO   = 40.0   # km/h (ráfaga)
-ALERTA_LLUVIA   = 5.0    # mm/h
+En `config.ini`, sección `[alertas]`:
+```ini
+calor  = 35.0   # °C
+helada = 2.0    # °C
+viento = 40.0   # km/h (ráfaga)
+lluvia = 5.0    # mm/h
 ```
 
 Las alertas se evalúan con la lectura de cada ciclo y se envían **una sola vez por día y por tipo**. Por ejemplo, si a las 14:50 se supera el umbral de calor, se envía la alerta de calor y no se repite hasta el día siguiente, aunque siga haciendo calor.
@@ -109,7 +110,7 @@ Por ejemplo:
 | CE3ABC-13  | 09:29           | 21:29          |
 | XQ2EK-7    | 09:37           | 21:37          |
 
-El boletín se envía en el primer ciclo después de esa hora, así que puede llegar hasta 30 minutos más tarde (según el intervalo `every`).
+El boletín se envía en el primer ciclo después de esa hora, así que puede llegar hasta 30 minutos más tarde (según `intervalo_minutos`).
 
 ---
 
@@ -117,8 +118,9 @@ El boletín se envía en el primer ciclo después de esa hora, así que puede ll
 
 Tu correo y token de la DMC y tu API key de OWM son **personales**.
 
-- **No subas tu `wx_chile.py` configurado** a GitHub ni a ningún repositorio público, ni lo compartas en grupos o foros.
-- Si quieres compartir tu configuración para pedir ayuda, reemplaza antes esas tres líneas por `TU_...`.
+- **No subas tu `config.ini`** a GitHub ni a ningún repositorio público, ni lo compartas en grupos o foros. El repositorio incluye un `.gitignore` que lo excluye.
+- Si quieres compartir tu configuración para pedir ayuda, reemplaza antes `usuario`, `token` y `api_key` por `TU_...`.
+- Los mensajes de error del programa ocultan automáticamente tus claves (`***`), así que puedes compartir los logs.
 - Si una clave quedó publicada por error, **regénerala** en el sitio de la DMC o de OWM. Borrarla del archivo no basta: queda en el historial.
 
 ---
@@ -126,12 +128,14 @@ Tu correo y token de la DMC y tu API key de OWM son **personales**.
 ## Instalación en Linux
 
 ```bash
-# Crear directorio y copiar el script
+# Crear directorio y copiar los archivos
 sudo mkdir -p /opt/python-wx
-sudo cp wx_chile.py /opt/python-wx/
+sudo cp wx_chile.py config.ini.ejemplo migrar_config.py /opt/python-wx/
 
-# Editar la configuración (ver sección anterior)
-sudo nano /opt/python-wx/wx_chile.py
+# Crear y editar la configuración (ver sección anterior)
+sudo cp /opt/python-wx/config.ini.ejemplo /opt/python-wx/config.ini
+sudo nano /opt/python-wx/config.ini
+sudo chmod 600 /opt/python-wx/config.ini
 
 # Crear servicio systemd
 sudo bash -c 'cat > /lib/systemd/system/aprs-wx.service << EOF
@@ -170,14 +174,24 @@ Una línea normal se ve así:
 `Alerts` y `BLN` indican cuántos paquetes de ese tipo salieron **en ese ciclo**, no en el día.
 
 ### Actualizar a una nueva versión
-Antes de reemplazar el script, anota tus valores de configuración (o guarda una copia del archivo):
+Desde la v1.5 basta con reemplazar `wx_chile.py`: su `config.ini` no se toca.
 ```bash
-sudo cp /opt/python-wx/wx_chile.py /opt/python-wx/wx_chile.py.bak
-```
-Copia la versión nueva, vuelve a ingresar tu configuración y reinicia:
-```bash
+sudo cp wx_chile.py /opt/python-wx/
 sudo systemctl restart aprs-wx.service
 ```
+
+#### Si viene de la v1.3 o v1.4
+En esas versiones la configuración estaba dentro de `wx_chile.py`. El script `migrar_config.py` la copia a `config.ini` automáticamente:
+```bash
+cd /opt/python-wx
+sudo cp wx_chile.py wx_chile.py.v14                 # respaldo de la versión anterior
+sudo cp ~/APRS-WX-CE/wx_chile.py ~/APRS-WX-CE/config.ini.ejemplo ~/APRS-WX-CE/migrar_config.py .
+sudo python3 migrar_config.py wx_chile.py.v14       # crea config.ini con sus valores
+sudo chmod 600 config.ini
+cat config.ini                                      # revise que esté todo
+sudo systemctl restart aprs-wx.service
+```
+(ajuste `~/APRS-WX-CE` a la carpeta donde descargó la versión nueva)
 
 > 💡 **Orange Pi / Armbian:** por defecto el registro del sistema se guarda solo en RAM y se pierde rápido. Para conservar el historial del servicio:
 > ```bash
@@ -195,9 +209,9 @@ Consulta la guía detallada paso a paso en [README.windows.md](README.windows.md
 
 ## Formato del Paquete APRS
 
-Paquete meteorológico (cada `every` minutos):
+Paquete meteorológico (cada `intervalo_minutos`, por defecto 30):
 ```
-CA2JAT-13>APZ000,TCPIP*:@200603z3001.94S/07041.86W_155/001g000t065r000p000h59b10132 EMA Vicuna DMC
+CA2JAT-13>APZ000,TCPIP*:@200603z3001.94S/07041.86W_155/001g000t065r000p000h59b10132L000 EMA Vicuna DMC
 ```
 
 | Campo | Significado |
@@ -209,6 +223,7 @@ CA2JAT-13>APZ000,TCPIP*:@200603z3001.94S/07041.86W_155/001g000t065r000p000h59b10
 | `r000` / `p000` | Lluvia última hora / últimas 24 h (centésimas de pulgada) |
 | `h59` | Humedad relativa (%) |
 | `b10132` | Presión en décimas de hPa (1013,2 hPa) |
+| `L000` | Radiación solar (W/m²; 0 de noche) |
 
 Boletines diarios:
 ```
@@ -227,6 +242,17 @@ Para ver los boletines y alertas en tu handy o radio APRS, revisa la lista de **
 ---
 
 ## Historial de versiones
+
+### v1.5
+- La configuración pasa a un archivo aparte, `config.ini`. Actualizar el programa ya no borra la configuración, y las claves nunca quedan en el script.
+- `migrar_config.py` copia automáticamente la configuración de la v1.3 / v1.4.
+- Al iniciar se valida la configuración (indicativo `NOCALL`, formato de coordenadas) con mensajes claros.
+- El archivo de estado se guarda por defecto junto al programa: ya no hay que cambiar la ruta en Windows.
+- **Corrección:** el reinicio diario de máxima y mínima ocurría después de procesar la primera lectura del día, que se perdía (a medianoche el log mostraba `Max:-99.0C Min:99.0C`).
+- **Corrección:** una alerta enviada podía repetirse si el servicio se reiniciaba antes del ciclo siguiente.
+- **Corrección:** humedad en formato APRS de 2 dígitos (`h00` = 100 %, `h05` = 5 %).
+- **Corrección:** sobraba un `0` después del campo de luminosidad (`L9990` → `L999`).
+- Los mensajes de error ocultan las credenciales (`***`).
 
 ### v1.4
 - **Corrección:** las alertas meteorológicas se enviaban como paquete de estado (`>`) y no se mostraban en los equipos de radio. Ahora salen como boletín `BLN9WX`.
